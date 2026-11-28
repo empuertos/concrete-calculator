@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Concrete Calculator</title>
     <style>
         * { box-sizing: border-box; font-family: Arial, sans-serif; }
         html { scroll-behavior: smooth; }
-        body { background: #f0f4f8; max-width: 480px; margin: 0 auto; padding: 15px; }
+        body { background: #f0f4f8; max-width: 480px; margin: 0 auto; padding: 15px; -webkit-tap-highlight-color: transparent; }
         h1 { text-align: center; color: #2d3748; font-size: 1.25rem; }
 
         .lang-switch { display: flex; gap: 8px; justify-content: center; margin-bottom: 15px; }
@@ -16,21 +16,30 @@
 
         .card { background: white; padding: 18px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 15px; }
         label { display: block; margin-top: 12px; font-weight: 600; color: #2d3748; font-size: 0.9rem; }
-        input, select { width: 100%; padding: 10px; margin-top: 5px; border: 1px solid #cbd5e0; border-radius: 6px; font-size: 1rem; }
-        button.calc-btn { width: 100%; background: #2b6cb0; color: white; border: none; padding: 14px; font-size: 1.05rem; border-radius: 8px; margin-top: 18px; cursor: pointer; font-weight: bold; }
-        button.calc-btn:hover { background: #2c5282; }
-        .result { margin-top: 18px; padding: 16px; background: #f0fff4; border-radius: 8px; display: none; }
-        .result.show { display: block; }
+        input, select { width: 100%; padding: 10px; margin-top: 5px; border: 1px solid #cbd5e0; border-radius: 6px; font-size: 1rem; outline: none; }
+        input:focus, select:focus { border-color: #2b6cb0; }
+        
+        button.calc-btn { width: 100%; background: #2b6cb0; color: white; border: none; padding: 16px; font-size: 1.1rem; border-radius: 8px; margin-top: 18px; cursor: pointer; font-weight: bold; box-shadow: 0 4px 6px rgba(43, 108, 176, 0.3); }
+        button.calc-btn:active { background: #2c5282; transform: translateY(1px); }
+        
+        .result { margin-top: 18px; padding: 16px; background: #f0fff4; border-radius: 8px; display: none; border: 1px solid #c6f6d5; }
+        .result.show { display: block; animation: fadeIn 0.4s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
         .cost-box { background: #fffbeb; border-radius: 6px; padding: 12px; margin-top: 12px; border-left: 3px solid #f59e0b; }
         .bucket-box { background: #eff6ff; border-radius: 6px; padding: 12px; margin-top: 12px; border-left: 3px solid #3b82f6; }
         .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
         hr { border: none; border-top: 1px solid #e2e8f0; margin: 12px 0; }
         .toggle-row { display: flex; gap: 8px; margin-top: 8px; }
-        .toggle-btn { flex: 1; background: #e2e8f0; color: #333; border: none; padding: 8px; font-size: 0.85rem; border-radius: 6px; margin-top: 0; cursor: pointer; }
-        .toggle-btn.active { background: #2b6cb0; color: white; }
+        .toggle-btn { flex: 1; background: #e2e8f0; color: #333; border: none; padding: 8px; font-size: 0.85rem; border-radius: 6px; margin-top: 0; cursor: pointer; transition: 0.2s;}
+        .toggle-btn.active { background: #2b6cb0; color: white; font-weight: bold;}
         .field-group { display: none; }
         .field-group.show { display: block; }
         .note { font-size: 0.75rem; color: #718096; margin-top: 12px; line-height: 1.5; }
+        
+        /* Visual Error Message Box */
+        .error-msg { background: #fed7d7; color: #822727; padding: 10px; border-radius: 6px; font-size: 0.85rem; margin-top: 10px; display: none; border-left: 4px solid #e53e3e; font-weight: bold;}
+        .error-msg.show { display: block; animation: fadeIn 0.3s; }
     </style>
 </head>
 <body>
@@ -132,8 +141,8 @@
 
     <label style="margin-top:16px;" id="label-bagsize">🏺 Cement Bag Size</label>
     <div class="toggle-row">
-        <button class="toggle-btn active" id="btn40" onclick="setBagSize(40)">40kg</button>
-        <button class="toggle-btn" id="btn50" onclick="setBagSize(50)">50kg</button>
+        <button type="button" class="toggle-btn active" id="btn40" onclick="setBagSize(40)">40kg</button>
+        <button type="button" class="toggle-btn" id="btn50" onclick="setBagSize(50)">50kg</button>
     </div>
     <input type="hidden" id="bagSize" value="40">
 
@@ -155,7 +164,10 @@
         </div>
     </div>
 
-    <button class="calc-btn" onclick="calculate()" id="btn-calc">🧮 CALCULATE</button>
+    <!-- Visual Error Message Box -->
+    <div class="error-msg" id="errorBox"></div>
+
+    <button type="button" class="calc-btn" onclick="calculate()" id="btn-calc">🧮 CALCULATE</button>
 
     <div class="result" id="result">
         <h3 id="result-title">✅ Materials Needed</h3>
@@ -210,6 +222,19 @@ const translations = {
 let currentLang = 'en';
 let currentBagSize = 40;
 
+// === UTILITY FUNCTIONS ===
+function showError(msg) {
+    const errBox = document.getElementById('errorBox');
+    errBox.textContent = msg;
+    errBox.classList.add('show');
+    document.getElementById('result').classList.remove('show');
+}
+
+function hideError() {
+    const errBox = document.getElementById('errorBox');
+    errBox.classList.remove('show');
+}
+
 // === LANGUAGE SWITCHER ===
 function setLanguage(lang) {
     currentLang = lang;
@@ -229,6 +254,7 @@ function setBagSize(size) {
     currentBagSize = size;
     const bagInput = document.getElementById('bagSize');
     if(bagInput) bagInput.value = size;
+    
     const btn40 = document.getElementById('btn40');
     const btn50 = document.getElementById('btn50');
     if(btn40) btn40.classList.toggle('active', size === 40);
@@ -245,13 +271,16 @@ function showFields() {
     }
     const result = document.getElementById('result');
     if(result) result.classList.remove('show');
+    hideError();
 }
 
 // === CALCULATION ===
 function calculate() {
+    hideError(); // Clear previous errors
+    
     const type = document.getElementById('workType').value;
     if (!type) {
-        alert(translations[currentLang]['alert-select']);
+        showError(translations[currentLang]['alert-select']);
         return;
     }
 
@@ -271,7 +300,7 @@ function calculate() {
     }
 
     if (volume <= 0 || isNaN(volume)) {
-        alert(translations[currentLang]['alert-dim']);
+        showError(translations[currentLang]['alert-dim']);
         return;
     }
 
@@ -287,6 +316,7 @@ function calculate() {
     const gravelVolume = volume * (gravelPart / totalParts) * 0.85;
     const waterLiters = cementBags * currentBagSize * 0.5;
 
+    // Update DOM Values
     document.getElementById('r-vol').textContent = volume.toFixed(3);
     document.getElementById('r-cement').textContent = Math.ceil(cementBags);
     document.getElementById('r-sand').textContent = sandVolume.toFixed(2);
@@ -314,16 +344,21 @@ function calculate() {
     document.getElementById('cost-gravel').textContent = costGravel.toFixed(2);
     document.getElementById('cost-total').textContent = (costCement + costSand + costGravel).toFixed(2);
 
+    // Show the result card
     document.getElementById('result').classList.add('show');
+    
+    // Auto-scroll to result on mobile
+    setTimeout(() => {
+        document.getElementById('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 100);
 }
 
 // === INITIAL SETUP (Failsafe) ===
-window.onload = function() {
+window.addEventListener('DOMContentLoaded', () => {
     setLanguage('en');
     setBagSize(40);
-    const result = document.getElementById('result');
-    if (result) result.classList.remove('show');
-};
+    hideError();
+});
 </script>
 </body>
 </html>
