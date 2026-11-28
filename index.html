@@ -10,23 +10,25 @@
         h1 { text-align: center; color: #2d3748; font-size: 1.25rem; }
         
         .lang-switch { display: flex; gap: 8px; justify-content: center; margin-bottom: 15px; }
-        .lang-btn { padding: 8px 16px; border: none; border-radius: 20px; background: #e2e8f0; cursor: pointer; font-size: 0.9rem; }
+        .lang-btn { padding: 8px 16px; border: none; border-radius: 20px; background: #e2e8f0; cursor: pointer; font-size: 0.9rem; transition: 0.2s; }
         .lang-btn.active { background: #2b6cb0; color: white; font-weight: bold; }
 
         .card { background: white; padding: 18px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 15px; }
         label { display: block; margin-top: 12px; font-weight: 600; color: #2d3748; font-size: 0.9rem; }
-        input, select { width: 100%; padding: 12px; margin-top: 5px; border: 1px solid #cbd5e0; border-radius: 6px; font-size: 1rem; }
+        input, select { width: 100%; padding: 12px; margin-top: 5px; border: 1px solid #cbd5e0; border-radius: 6px; font-size: 1rem; outline: none; }
+        input:focus, select:focus { border-color: #2b6cb0; }
         
-        button.calc-btn { width: 100%; background: #2b6cb0; color: white; border: none; padding: 16px; font-size: 1.2rem; border-radius: 8px; margin-top: 20px; cursor: pointer; font-weight: bold; box-shadow: 0 4px 6px rgba(43, 108, 176, 0.3); }
+        button.calc-btn { width: 100%; background: #2b6cb0; color: white; border: none; padding: 16px; font-size: 1.2rem; border-radius: 8px; margin-top: 20px; cursor: pointer; font-weight: bold; box-shadow: 0 4px 6px rgba(43, 108, 176, 0.3); transition: 0.1s; }
         button.calc-btn:active { background: #2c5282; transform: translateY(2px); }
         
-        .result { margin-top: 18px; padding: 16px; background: #f0fff4; border-radius: 8px; display: none; border: 2px solid #38a169; }
+        .result { margin-top: 18px; padding: 16px; background: #f0fff4; border-radius: 8px; display: none; border: 2px solid #38a169; animation: fadeIn 0.3s ease-in-out; }
         .result.show { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
         
         .cost-box { background: #fffbeb; border-radius: 6px; padding: 12px; margin-top: 12px; border-left: 4px solid #f59e0b; }
         .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
         .toggle-row { display: flex; gap: 8px; margin-top: 8px; }
-        .toggle-btn { flex: 1; background: #e2e8f0; color: #333; border: none; padding: 10px; font-size: 0.9rem; border-radius: 6px; cursor: pointer; }
+        .toggle-btn { flex: 1; background: #e2e8f0; color: #333; border: none; padding: 10px; font-size: 0.9rem; border-radius: 6px; cursor: pointer; transition: 0.2s; }
         .toggle-btn.active { background: #2b6cb0; color: white; font-weight: bold; }
         .field-group { display: none; }
         .field-group.show { display: block; }
@@ -38,6 +40,7 @@
 </head>
 <body>
 
+<!-- LANGUAGE SWITCHER -->
 <div class="lang-switch">
     <button type="button" class="lang-btn active" data-lang="en">🇬🇧 English</button>
     <button type="button" class="lang-btn" data-lang="tl">🇵🇭 Tagalog</button>
@@ -58,6 +61,7 @@
         <option value="volume" id="opt-volume">🔲 Direct Volume (m³)</option>
     </select>
 
+    <!-- SLAB -->
     <div id="slabFields" class="field-group">
         <label id="lbl-slab-len">Length (m)</label><input type="number" id="slabL" placeholder="4" inputmode="decimal">
         <label id="lbl-slab-wid">Width (m)</label><input type="number" id="slabW" placeholder="3" inputmode="decimal">
@@ -65,6 +69,7 @@
         <label id="lbl-slab-qty">Quantity</label><input type="number" id="slabN" value="1" inputmode="numeric">
     </div>
 
+    <!-- BEAM -->
     <div id="beamFields" class="field-group">
         <label id="lbl-beam-len">Length (m)</label><input type="number" id="beamL" placeholder="5" inputmode="decimal">
         <label id="lbl-beam-wid">Width (m)</label><input type="number" id="beamW" placeholder="0.25" step="0.01" inputmode="decimal">
@@ -72,6 +77,7 @@
         <label id="lbl-beam-qty">Quantity</label><input type="number" id="beamN" value="1" inputmode="numeric">
     </div>
 
+    <!-- FOOTING -->
     <div id="footingFields" class="field-group">
         <label id="lbl-foot-len">Length (m)</label><input type="number" id="footL" placeholder="1.0" inputmode="decimal">
         <label id="lbl-foot-wid">Width (m)</label><input type="number" id="footW" placeholder="1.0" inputmode="decimal">
@@ -79,6 +85,7 @@
         <label id="lbl-foot-qty">Quantity</label><input type="number" id="footN" value="1" inputmode="numeric">
     </div>
 
+    <!-- COLUMN -->
     <div id="columnFields" class="field-group">
         <label id="lbl-col-w1">Width (m)</label><input type="number" id="colW" placeholder="0.30" step="0.01" inputmode="decimal">
         <label id="lbl-col-w2">Second Width (m)</label><input type="number" id="colW2" placeholder="0.30" step="0.01" inputmode="decimal">
@@ -86,6 +93,7 @@
         <label id="lbl-col-qty">Quantity</label><input type="number" id="colN" value="1" inputmode="numeric">
     </div>
 
+    <!-- WALL -->
     <div id="wallFields" class="field-group">
         <label id="lbl-wall-len">Length (m)</label><input type="number" id="wallL" placeholder="4.0" inputmode="decimal">
         <label id="lbl-wall-hgt">Height (m)</label><input type="number" id="wallH" placeholder="3.0" inputmode="decimal">
@@ -93,6 +101,7 @@
         <label id="lbl-wall-qty">Quantity</label><input type="number" id="wallN" value="1" inputmode="numeric">
     </div>
 
+    <!-- VOLUME -->
     <div id="volumeFields" class="field-group">
         <label id="lbl-vol">Volume (m³)</label><input type="number" id="volOnly" placeholder="2.5" step="0.01" inputmode="decimal">
     </div>
@@ -130,6 +139,7 @@
 
     <div class="error-msg" id="errorBox"></div>
 
+    <!-- BUTTON (Walang onclick, JS ang bahala) -->
     <button type="button" class="calc-btn" id="btn-calc">🧮 CALCULATE</button>
 
     <div class="result" id="result">
@@ -192,8 +202,8 @@ const langData = {
 let currentLang = 'en';
 let currentBagSize = 40;
 
-// === INITIALIZATION & EVENT LISTENERS ===
-document.addEventListener('DOMContentLoaded', function() {
+// === KAPAG LOADED NA ANG PAGE ===
+window.addEventListener('DOMContentLoaded', function() {
     // 1. Language Buttons
     document.querySelectorAll('.lang-btn').forEach(btn => {
         btn.addEventListener('click', function() {
@@ -201,25 +211,32 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    // 2. Work Type Change
+    // 2. Work Type Dropdown
     document.getElementById('workType').addEventListener('change', showFields);
 
     // 3. Bag Size Buttons
     document.getElementById('btn40').addEventListener('click', () => setBagSize(40));
     document.getElementById('btn50').addEventListener('click', () => setBagSize(50));
 
-    // 4. CALCULATE BUTTON (Pinaka-importante)
-    document.getElementById('btn-calc').addEventListener('click', function(e) {
-        e.preventDefault(); // Pigilan ang page refresh
-        calculate();
+    // 4. CALCULATE BUTTON (Pinaka-safe na paraan)
+    document.getElementById('btn-calc').addEventListener('click', function(event) {
+        event.preventDefault(); // Pigilan ang refresh
+        try {
+            calculate();
+        } catch (error) {
+            console.error("Calculation Error:", error);
+            const errBox = document.getElementById('errorBox');
+            errBox.textContent = "⚠️ May error sa pag-calculate. Pakisuyo i-check ang mga inputs.";
+            errBox.classList.add('show');
+        }
     });
 
-    // Initialize defaults
+    // Simulan agad
     setLanguage('en');
     setBagSize(40);
 });
 
-// === FUNCTIONS ===
+// === MGA FUNCTIONS ===
 function setLanguage(lang) {
     currentLang = lang;
     document.querySelectorAll('.lang-btn').forEach(btn => {
@@ -312,39 +329,68 @@ function showFields() {
     document.getElementById('errorBox').classList.remove('show');
 }
 
+// === ANG CALCULATE FUNCTION ===
 function calculate() {
     const errorBox = document.getElementById('errorBox');
+    const resultDiv = document.getElementById('result');
+    
+    // Itago muna ang lumang resulta at error
     errorBox.classList.remove('show');
-    document.getElementById('result').classList.remove('show');
+    resultDiv.classList.remove('show');
 
+    // 1. Kunin kung anong uri ng gawain
     const type = document.getElementById('workType').value;
     if (!type) {
         errorBox.textContent = langData[currentLang].errsel;
         errorBox.classList.add('show');
-        return;
+        return; // Itigil kung walang napili
     }
 
     let volume = 0;
+
+    // 2. Kunin ang mga sukat at i-compute ang volume
     if (type === 'slab') {
-        volume = (parseFloat(document.getElementById('slabL').value)||0) * (parseFloat(document.getElementById('slabW').value)||0) * (parseFloat(document.getElementById('slabT').value)||0) * (parseFloat(document.getElementById('slabN').value)||1);
+        const L = parseFloat(document.getElementById('slabL').value) || 0;
+        const W = parseFloat(document.getElementById('slabW').value) || 0;
+        const T = parseFloat(document.getElementById('slabT').value) || 0;
+        const N = parseFloat(document.getElementById('slabN').value) || 1;
+        volume = L * W * T * N;
     } else if (type === 'beam') {
-        volume = (parseFloat(document.getElementById('beamL').value)||0) * (parseFloat(document.getElementById('beamW').value)||0) * (parseFloat(document.getElementById('beamH').value)||0) * (parseFloat(document.getElementById('beamN').value)||1);
+        const L = parseFloat(document.getElementById('beamL').value) || 0;
+        const W = parseFloat(document.getElementById('beamW').value) || 0;
+        const H = parseFloat(document.getElementById('beamH').value) || 0;
+        const N = parseFloat(document.getElementById('beamN').value) || 1;
+        volume = L * W * H * N;
     } else if (type === 'footing') {
-        volume = (parseFloat(document.getElementById('footL').value)||0) * (parseFloat(document.getElementById('footW').value)||0) * (parseFloat(document.getElementById('footT').value)||0) * (parseFloat(document.getElementById('footN').value)||1);
+        const L = parseFloat(document.getElementById('footL').value) || 0;
+        const W = parseFloat(document.getElementById('footW').value) || 0;
+        const T = parseFloat(document.getElementById('footT').value) || 0;
+        const N = parseFloat(document.getElementById('footN').value) || 1;
+        volume = L * W * T * N;
     } else if (type === 'column') {
-        volume = (parseFloat(document.getElementById('colW').value)||0) * (parseFloat(document.getElementById('colW2').value)||0) * (parseFloat(document.getElementById('colH').value)||0) * (parseFloat(document.getElementById('colN').value)||1);
+        const W = parseFloat(document.getElementById('colW').value) || 0;
+        const W2 = parseFloat(document.getElementById('colW2').value) || 0;
+        const H = parseFloat(document.getElementById('colH').value) || 0;
+        const N = parseFloat(document.getElementById('colN').value) || 1;
+        volume = W * W2 * H * N;
     } else if (type === 'wall') {
-        volume = (parseFloat(document.getElementById('wallL').value)||0) * (parseFloat(document.getElementById('wallH').value)||0) * (parseFloat(document.getElementById('wallT').value)||0) * (parseFloat(document.getElementById('wallN').value)||1);
+        const L = parseFloat(document.getElementById('wallL').value) || 0;
+        const H = parseFloat(document.getElementById('wallH').value) || 0;
+        const T = parseFloat(document.getElementById('wallT').value) || 0;
+        const N = parseFloat(document.getElementById('wallN').value) || 1;
+        volume = L * H * T * N;
     } else if (type === 'volume') {
         volume = parseFloat(document.getElementById('volOnly').value) || 0;
     }
 
+    // 3. Check kung valid ang volume
     if (volume <= 0 || isNaN(volume)) {
         errorBox.textContent = langData[currentLang].errdim;
         errorBox.classList.add('show');
-        return;
+        return; // Itigil kung mali ang sukat
     }
 
+    // 4. Compute materials base sa mix ratio
     const ratioValue = document.getElementById('ratio').value;
     const parts = ratioValue.split(':').map(Number);
     const cementPart = parts[0], sandPart = parts[1], gravelPart = parts[2], totalParts = cementPart + sandPart + gravelPart;
@@ -357,12 +403,14 @@ function calculate() {
     const gravelVolume = volume * (gravelPart / totalParts) * 0.85;
     const waterLiters = cementBags * currentBagSize * 0.5;
 
+    // 5. I-display ang mga resulta sa screen
     document.getElementById('r-vol').textContent = volume.toFixed(3);
     document.getElementById('r-cement').textContent = Math.ceil(cementBags);
     document.getElementById('r-sand').textContent = sandVolume.toFixed(2);
     document.getElementById('r-gravel').textContent = gravelVolume.toFixed(2);
     document.getElementById('r-water').textContent = Math.round(waterLiters);
 
+    // 6. Compute costs
     const priceCement = parseFloat(document.getElementById('priceCement').value) || 0;
     const priceSand = parseFloat(document.getElementById('priceSand').value) || 0;
     const priceGravel = parseFloat(document.getElementById('priceGravel').value) || 0;
@@ -376,12 +424,12 @@ function calculate() {
     document.getElementById('cost-gravel').textContent = costGravel.toFixed(2);
     document.getElementById('cost-total').textContent = (costCement + costSand + costGravel).toFixed(2);
 
-    const resultDiv = document.getElementById('result');
+    // 7. Ipakita ang result div at i-scroll
     resultDiv.classList.add('show');
     
     setTimeout(() => {
         resultDiv.scrollIntoView({ behavior: 'smooth', block: 'end' });
-    }, 100);
+    }, 150);
 }
 </script>
 </body>
