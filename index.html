@@ -9,11 +9,15 @@
         body { background: #f0f4f8; max-width: 480px; margin: 0 auto; padding: 15px; }
         h1 { text-align: center; color: #2d3748; font-size: 1.25rem; }
         
+        /* Language Switcher */
+        .lang-switch { display: flex; gap: 8px; justify-content: center; margin-bottom: 15px; }
+        .lang-btn { padding: 8px 16px; border: none; border-radius: 20px; background: #e2e8f0; cursor: pointer; font-size: 0.9rem; }
+        .lang-btn.active { background: #2b6cb0; color: white; font-weight: bold; }
+
         .card { background: white; padding: 18px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 15px; }
         label { display: block; margin-top: 12px; font-weight: 600; color: #2d3748; font-size: 0.9rem; }
         input, select { width: 100%; padding: 12px; margin-top: 5px; border: 1px solid #cbd5e0; border-radius: 6px; font-size: 1rem; }
         
-        /* Pinatingkad ang kulay para siguradong makikita */
         button.calc-btn { width: 100%; background: #2b6cb0; color: white; border: none; padding: 16px; font-size: 1.2rem; border-radius: 8px; margin-top: 20px; cursor: pointer; font-weight: bold; box-shadow: 0 4px 6px rgba(43, 108, 176, 0.3); }
         button.calc-btn:active { background: #2c5282; transform: translateY(2px); }
         
@@ -35,119 +39,276 @@
 </head>
 <body>
 
-<h1>🏠 Concrete Calculator</h1>
+<!-- LANGUAGE SWITCHER -->
+<div class="lang-switch">
+    <button type="button" class="lang-btn active" data-lang="en" onclick="setLanguage('en')">🇬🇧 English</button>
+    <button type="button" class="lang-btn" data-lang="tl" onclick="setLanguage('tl')">🇵🇭 Tagalog</button>
+    <button type="button" class="lang-btn" data-lang="bs" onclick="setLanguage('bs')">🇨🇬 Bisaya</button>
+</div>
+
+<h1 id="page-title">🏠 Concrete Calculator</h1>
 
 <div class="card">
-    <label>🔧 What are you calculating?</label>
+    <label id="lbl-worktype">🔧 What are you calculating?</label>
     <select id="workType" onchange="showFields()">
-        <option value="">— Select —</option>
-        <option value="slab">🏗️ Floor Slab</option>
-        <option value="beam">📦 Beam / Girder</option>
-        <option value="footing">🧱 Footing / Foundation</option>
-        <option value="column">📍 Column</option>
-        <option value="wall">🧵 Wall</option>
-        <option value="volume">🔲 Direct Volume (m³)</option>
+        <option value="" id="opt-select">— Select —</option>
+        <option value="slab" id="opt-slab">🏗️ Floor Slab</option>
+        <option value="beam" id="opt-beam">📦 Beam / Girder</option>
+        <option value="footing" id="opt-footing">🧱 Footing / Foundation</option>
+        <option value="column" id="opt-column">📍 Column</option>
+        <option value="wall" id="opt-wall">🧵 Wall</option>
+        <option value="volume" id="opt-volume">🔲 Direct Volume (m³)</option>
     </select>
 
     <div id="slabFields" class="field-group">
-        <label>Length (m)</label><input type="number" id="slabL" placeholder="4" inputmode="decimal">
-        <label>Width (m)</label><input type="number" id="slabW" placeholder="3" inputmode="decimal">
-        <label>Thickness (m)</label><input type="number" id="slabT" placeholder="0.10" step="0.01" inputmode="decimal">
-        <label>Quantity</label><input type="number" id="slabN" value="1" inputmode="numeric">
+        <label id="lbl-slab-len">Length (m)</label><input type="number" id="slabL" placeholder="4" inputmode="decimal">
+        <label id="lbl-slab-wid">Width (m)</label><input type="number" id="slabW" placeholder="3" inputmode="decimal">
+        <label id="lbl-slab-thk">Thickness (m)</label><input type="number" id="slabT" placeholder="0.10" step="0.01" inputmode="decimal">
+        <label id="lbl-slab-qty">Quantity</label><input type="number" id="slabN" value="1" inputmode="numeric">
     </div>
 
     <div id="beamFields" class="field-group">
-        <label>Length (m)</label><input type="number" id="beamL" placeholder="5" inputmode="decimal">
-        <label>Width (m)</label><input type="number" id="beamW" placeholder="0.25" step="0.01" inputmode="decimal">
-        <label>Height (m)</label><input type="number" id="beamH" placeholder="0.40" step="0.01" inputmode="decimal">
-        <label>Quantity</label><input type="number" id="beamN" value="1" inputmode="numeric">
+        <label id="lbl-beam-len">Length (m)</label><input type="number" id="beamL" placeholder="5" inputmode="decimal">
+        <label id="lbl-beam-wid">Width (m)</label><input type="number" id="beamW" placeholder="0.25" step="0.01" inputmode="decimal">
+        <label id="lbl-beam-hgt">Height (m)</label><input type="number" id="beamH" placeholder="0.40" step="0.01" inputmode="decimal">
+        <label id="lbl-beam-qty">Quantity</label><input type="number" id="beamN" value="1" inputmode="numeric">
     </div>
 
     <div id="footingFields" class="field-group">
-        <label>Length (m)</label><input type="number" id="footL" placeholder="1.0" inputmode="decimal">
-        <label>Width (m)</label><input type="number" id="footW" placeholder="1.0" inputmode="decimal">
-        <label>Thickness (m)</label><input type="number" id="footT" placeholder="0.30" step="0.01" inputmode="decimal">
-        <label>Quantity</label><input type="number" id="footN" value="1" inputmode="numeric">
+        <label id="lbl-foot-len">Length (m)</label><input type="number" id="footL" placeholder="1.0" inputmode="decimal">
+        <label id="lbl-foot-wid">Width (m)</label><input type="number" id="footW" placeholder="1.0" inputmode="decimal">
+        <label id="lbl-foot-thk">Thickness (m)</label><input type="number" id="footT" placeholder="0.30" step="0.01" inputmode="decimal">
+        <label id="lbl-foot-qty">Quantity</label><input type="number" id="footN" value="1" inputmode="numeric">
     </div>
 
     <div id="columnFields" class="field-group">
-        <label>Width (m)</label><input type="number" id="colW" placeholder="0.30" step="0.01" inputmode="decimal">
-        <label>Second Width (m)</label><input type="number" id="colW2" placeholder="0.30" step="0.01" inputmode="decimal">
-        <label>Height (m)</label><input type="number" id="colH" placeholder="3.0" inputmode="decimal">
-        <label>Quantity</label><input type="number" id="colN" value="1" inputmode="numeric">
+        <label id="lbl-col-w1">Width (m)</label><input type="number" id="colW" placeholder="0.30" step="0.01" inputmode="decimal">
+        <label id="lbl-col-w2">Second Width (m)</label><input type="number" id="colW2" placeholder="0.30" step="0.01" inputmode="decimal">
+        <label id="lbl-col-hgt">Height (m)</label><input type="number" id="colH" placeholder="3.0" inputmode="decimal">
+        <label id="lbl-col-qty">Quantity</label><input type="number" id="colN" value="1" inputmode="numeric">
     </div>
 
     <div id="wallFields" class="field-group">
-        <label>Length (m)</label><input type="number" id="wallL" placeholder="4.0" inputmode="decimal">
-        <label>Height (m)</label><input type="number" id="wallH" placeholder="3.0" inputmode="decimal">
-        <label>Thickness (m)</label><input type="number" id="wallT" placeholder="0.15" step="0.01" inputmode="decimal">
-        <label>Quantity</label><input type="number" id="wallN" value="1" inputmode="numeric">
+        <label id="lbl-wall-len">Length (m)</label><input type="number" id="wallL" placeholder="4.0" inputmode="decimal">
+        <label id="lbl-wall-hgt">Height (m)</label><input type="number" id="wallH" placeholder="3.0" inputmode="decimal">
+        <label id="lbl-wall-thk">Thickness (m)</label><input type="number" id="wallT" placeholder="0.15" step="0.01" inputmode="decimal">
+        <label id="lbl-wall-qty">Quantity</label><input type="number" id="wallN" value="1" inputmode="numeric">
     </div>
 
     <div id="volumeFields" class="field-group">
-        <label>Volume (m³)</label><input type="number" id="volOnly" placeholder="2.5" step="0.01" inputmode="decimal">
+        <label id="lbl-vol">Volume (m³)</label><input type="number" id="volOnly" placeholder="2.5" step="0.01" inputmode="decimal">
     </div>
 
-    <label style="margin-top:16px;">📊 Mix Ratio</label>
+    <label style="margin-top:16px;" id="lbl-ratio">📊 Mix Ratio</label>
     <select id="ratio">
-        <option value="1:2:4">1 : 2 : 4 — Standard</option>
-        <option value="1:2:3">1 : 2 : 3 — High Strength</option>
-        <option value="1:3:6">1 : 3 : 6 — Foundation</option>
+        <option value="1:2:4" id="ratio-opt1">1 : 2 : 4 — Standard</option>
+        <option value="1:2:3" id="ratio-opt2">1 : 2 : 3 — High Strength</option>
+        <option value="1:3:6" id="ratio-opt3">1 : 3 : 6 — Foundation</option>
     </select>
 
-    <label style="margin-top:16px;">🏺 Cement Bag Size</label>
+    <label style="margin-top:16px;" id="lbl-bagsize">🏺 Cement Bag Size</label>
     <div class="toggle-row">
         <button type="button" class="toggle-btn active" id="btn40" onclick="setBagSize(40)">40kg</button>
         <button type="button" class="toggle-btn" id="btn50" onclick="setBagSize(50)">50kg</button>
     </div>
 
     <div style="font-size:0.8rem; color:#4a5568; margin-top:12px; padding-top:8px; border-top:1px dashed #e2e8f0;">
-        <strong>💰 Prices — editable</strong>
+        <strong id="lbl-price">💰 Prices — editable</strong>
         <div class="two-col" style="margin-top:8px;">
             <div>
-                <label style="font-size:0.75rem;">Cement ₱/bag</label>
+                <label style="font-size:0.75rem;" id="lbl-price-cement">Cement ₱/bag</label>
                 <input type="number" id="priceCement" value="225" inputmode="decimal">
             </div>
             <div>
-                <label style="font-size:0.75rem;">Sand ₱/m³</label>
+                <label style="font-size:0.75rem;" id="lbl-price-sand">Sand ₱/m³</label>
                 <input type="number" id="priceSand" value="1300" inputmode="decimal">
             </div>
         </div>
         <div style="margin-top:8px;">
-            <label style="font-size:0.75rem;">Gravel ₱/m³</label>
+            <label style="font-size:0.75rem;" id="lbl-price-gravel">Gravel ₱/m³</label>
             <input type="number" id="priceGravel" value="1700" inputmode="decimal">
         </div>
     </div>
 
     <div class="error-msg" id="errorBox"></div>
 
-    <button type="button" class="calc-btn" onclick="calculate()">🧮 CALCULATE</button>
+    <button type="button" class="calc-btn" id="btn-calc" onclick="calculate()">🧮 CALCULATE</button>
 
     <div class="result" id="result">
-        <h3 style="margin-top:0; color:#276749;">✅ Materials Needed</h3>
-        <p><strong>📐 Total Volume:</strong> <span id="r-vol"></span> m³</p>
-        <p><strong>🏺 Cement:</strong> <span id="r-cement"></span> bags</p>
-        <p><strong>🏜️ Sand:</strong> <span id="r-sand"></span> m³</p>
-        <p><strong>🪨 Gravel:</strong> <span id="r-gravel"></span> m³</p>
-        <p><strong>💧 Water:</strong> ~<span id="r-water"></span> L</p>
+        <h3 id="lbl-result-title" style="margin-top:0; color:#276749;">✅ Materials Needed</h3>
+        <p><strong id="lbl-res-vol">📐 Total Volume:</strong> <span id="r-vol"></span> m³</p>
+        <p><strong id="lbl-res-cement">🏺 Cement:</strong> <span id="r-cement"></span> <span id="lbl-bags">bags</span></p>
+        <p><strong id="lbl-res-sand">🏜️ Sand:</strong> <span id="r-sand"></span> m³</p>
+        <p><strong id="lbl-res-gravel">🪨 Gravel:</strong> <span id="r-gravel"></span> m³</p>
+        <p><strong id="lbl-res-water">💧 Water:</strong> ~<span id="r-water"></span> L</p>
 
         <div class="cost-box">
-            <h4 style="margin-top:0;">💰 Estimated Cost</h4>
-            <p>Cement: ₱<span id="cost-cement"></span></p>
-            <p>Sand: ₱<span id="cost-sand"></span></p>
-            <p>Gravel: ₱<span id="cost-gravel"></span></p>
-            <p style="font-size:1.1rem; font-weight:bold; margin-top:8px; color:#c53030;">TOTAL: ₱<span id="cost-total"></span></p>
+            <h4 id="lbl-cost-title" style="margin-top:0;">💰 Estimated Cost</h4>
+            <p id="lbl-cost-cement">Cement: ₱<span id="cost-cement"></span></p>
+            <p id="lbl-cost-sand">Sand: ₱<span id="cost-sand"></span></p>
+            <p id="lbl-cost-gravel">Gravel: ₱<span id="cost-gravel"></span></p>
+            <p id="lbl-cost-total" style="font-size:1.1rem; font-weight:bold; margin-top:8px; color:#c53030;">TOTAL: ₱<span id="cost-total"></span></p>
         </div>
 
-        <div class="note">
+        <div class="note" id="lbl-note">
             ⚠️ NOTE: Add 5–10% extra for waste. Labor & delivery not included.
         </div>
     </div>
 </div>
 
 <script>
-// === MGA VARIABLES ===
+// === LANGUAGE DICTIONARY ===
+const langData = {
+    en: {
+        title: "🏠 Concrete Calculator",
+        worktype: "🔧 What are you calculating?",
+        select: "— Select —",
+        slab: "🏗️ Floor Slab", beam: "📦 Beam / Girder", footing: "🧱 Footing / Foundation", 
+        column: "📍 Column", wall: "🧵 Wall", volume: "🔲 Direct Volume (m³)",
+        len: "Length (m)", wid: "Width (m)", thk: "Thickness (m)", hgt: "Height (m)", qty: "Quantity",
+        w2: "Second Width (m)", vol: "Volume (m³)",
+        ratio: "📊 Mix Ratio", ratio1: "1 : 2 : 4 — Standard", ratio2: "1 : 2 : 3 — High Strength", ratio3: "1 : 3 : 6 — Foundation",
+        bagsize: "🏺 Cement Bag Size", price: "💰 Prices — editable",
+        pcem: "Cement ₱/bag", psand: "Sand ₱/m³", pgrav: "Gravel ₱/m³",
+        btncalc: "🧮 CALCULATE",
+        restitle: "✅ Materials Needed", resvol: "📐 Total Volume:", 
+        rescem: "🏺 Cement:", resbags: "bags", ressand: "🏜️ Sand:", 
+        resgrav: "🪨 Gravel:", reswater: "💧 Water:",
+        costtitle: "💰 Estimated Cost", costcem: "Cement: ₱", costsand: "Sand: ₱", costgrav: "Gravel: ₱", costtot: "TOTAL: ₱",
+        note: "⚠️ NOTE: Add 5–10% extra for waste. Labor & delivery not included.",
+        errsel: "❌ Please select a work type first!", errdim: "❌ Please enter valid dimensions (greater than 0)!"
+    },
+    tl: {
+        title: "🏠 Konkretong Kalkulador",
+        worktype: "🔧 Ano ang kinakalkula mo?",
+        select: "— Pumili —",
+        slab: "🏗️ Sahig", beam: "📦 Biga / Sinag", footing: "🧱 Pundasyon", 
+        column: "📍 Haligi", wall: "🧵 Pader", volume: "🔲 Direktang Volume (m³)",
+        len: "Haba (m)", wid: "Lapad (m)", thk: "Kapal (m)", hgt: "Taas (m)", qty: "Bilang",
+        w2: "Kabilang Lapad (m)", vol: "Volume (m³)",
+        ratio: "📊 Halo", ratio1: "1 : 2 : 4 — Karaniwan", ratio2: "1 : 2 : 3 — Mas Matibay", ratio3: "1 : 3 : 6 — Pundasyon",
+        bagsize: "🏺 Laki ng Sako", price: "💰 Presyo — pwedeng baguhin",
+        pcem: "Semento ₱/sako", psand: "Buhangin ₱/m³", pgrav: "Bato ₱/m³",
+        btncalc: "🧮 KUWENTA",
+        restitle: "✅ Mga Kinakailangang Materyales", resvol: "📐 Kabuuang Dami:", 
+        rescem: "🏺 Semento:", resbags: "sako", ressand: "🏜️ Buhangin:", 
+        resgrav: "🪨 Bato:", reswater: "💧 Tubig:",
+        costtitle: "💰 Tantiyang Gastos", costcem: "Semento: ₱", costsand: "Buhangin: ₱", costgrav: "Bato: ₱", costtot: "KABUUAN: ₱",
+        note: "⚠️ PAALALA: Magdagdag ng 5–10% para sa aksaya. Hindi kasama ang labor at delivery.",
+        errsel: "❌ Pumili muna ng uri ng gawain!", errdim: "❌ Maglagay ng tamang sukat — dapat higit sa 0!"
+    },
+    bs: {
+        title: "🏠 Kalkulador sa Semento",
+        worktype: "🔧 Unsa ang imong gikalkulo?",
+        select: "— Pili —",
+        slab: "🏗️ Salog", beam: "📦 Biga / Sagbayan", footing: "🧱 Pundasyon", 
+        column: "📍 Haligi", wall: "🧵 Bungbong", volume: "🔲 Direkta nga Volume (m³)",
+        len: "Gitas-on (m)", wid: "Gilapdon (m)", thk: "Kadag-on (m)", hgt: "Taas (m)", qty: "Gidaghanon",
+        w2: "Ikaduhang Gilapdon (m)", vol: "Volume (m³)",
+        ratio: "📊 Sagol", ratio1: "1 : 2 : 4 — Kasagarang", ratio2: "1 : 2 : 3 — Mas Lig-on", ratio3: "1 : 3 : 6 — Pundasyon",
+        bagsize: "🏺 Kadako sa Sako", price: "💰 Presyo — mabag-o",
+        pcem: "Semento ₱/sako", psand: "Balas ₱/m³", pgrav: "Bato ₱/m³",
+        btncalc: "🧮 KWENTA",
+        restitle: "✅ Mga Kinahanglan nga Materyales", resvol: "📐 Total nga Volume:", 
+        rescem: "🏺 Semento:", resbags: "sako", ressand: "🏜️ Balas:", 
+        resgrav: "🪨 Bato:", reswater: "💧 Tubig:",
+        costtitle: "💰 Gibanibana nga Gastos", costcem: "Semento: ₱", costsand: "Balas: ₱", costgrav: "Bato: ₱", costtot: "TANAN: ₱",
+        note: "⚠️ PAHINUMDOM: Pagdugang og 5–10% para sa usik. Wala labot ang labor ug delivery.",
+        errsel: "❌ Pagpili una og klase sa trabaho!", errdim: "❌ Pagbutang og hustong sukod — kinahanglan labaw sa 0!"
+    }
+};
+
+let currentLang = 'en';
 let currentBagSize = 40;
+
+// === LANGUAGE SWITCHER ===
+function setLanguage(lang) {
+    currentLang = lang;
+    
+    // Highlight active button
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.lang === lang);
+    });
+
+    const d = langData[lang];
+    if(!d) return;
+
+    // Change all texts safely
+    document.getElementById('page-title').textContent = d.title;
+    document.getElementById('lbl-worktype').textContent = d.worktype;
+    document.getElementById('opt-select').textContent = d.select;
+    document.getElementById('opt-slab').textContent = d.slab;
+    document.getElementById('opt-beam').textContent = d.beam;
+    document.getElementById('opt-footing').textContent = d.footing;
+    document.getElementById('opt-column').textContent = d.column;
+    document.getElementById('opt-wall').textContent = d.wall;
+    document.getElementById('opt-volume').textContent = d.volume;
+
+    // Labels for Slab
+    document.getElementById('lbl-slab-len').textContent = d.len;
+    document.getElementById('lbl-slab-wid').textContent = d.wid;
+    document.getElementById('lbl-slab-thk').textContent = d.thk;
+    document.getElementById('lbl-slab-qty').textContent = d.qty;
+
+    // Labels for Beam
+    document.getElementById('lbl-beam-len').textContent = d.len;
+    document.getElementById('lbl-beam-wid').textContent = d.wid;
+    document.getElementById('lbl-beam-hgt').textContent = d.hgt;
+    document.getElementById('lbl-beam-qty').textContent = d.qty;
+
+    // Labels for Footing
+    document.getElementById('lbl-foot-len').textContent = d.len;
+    document.getElementById('lbl-foot-wid').textContent = d.wid;
+    document.getElementById('lbl-foot-thk').textContent = d.thk;
+    document.getElementById('lbl-foot-qty').textContent = d.qty;
+
+    // Labels for Column
+    document.getElementById('lbl-col-w1').textContent = d.wid;
+    document.getElementById('lbl-col-w2').textContent = d.w2;
+    document.getElementById('lbl-col-hgt').textContent = d.hgt;
+    document.getElementById('lbl-col-qty').textContent = d.qty;
+
+    // Labels for Wall
+    document.getElementById('lbl-wall-len').textContent = d.len;
+    document.getElementById('lbl-wall-hgt').textContent = d.hgt;
+    document.getElementById('lbl-wall-thk').textContent = d.thk;
+    document.getElementById('lbl-wall-qty').textContent = d.qty;
+
+    // Labels for Volume
+    document.getElementById('lbl-vol').textContent = d.vol;
+
+    // Other labels
+    document.getElementById('lbl-ratio').textContent = d.ratio;
+    document.getElementById('ratio-opt1').textContent = d.ratio1;
+    document.getElementById('ratio-opt2').textContent = d.ratio2;
+    document.getElementById('ratio-opt3').textContent = d.ratio3;
+
+    document.getElementById('lbl-bagsize').textContent = d.bagsize;
+    document.getElementById('lbl-price').textContent = d.price;
+    document.getElementById('lbl-price-cement').textContent = d.pcem;
+    document.getElementById('lbl-price-sand').textContent = d.psand;
+    document.getElementById('lbl-price-gravel').textContent = d.pgrav;
+
+    document.getElementById('btn-calc').textContent = d.btncalc;
+
+    // Result labels
+    document.getElementById('lbl-result-title').textContent = d.restitle;
+    document.getElementById('lbl-res-vol').textContent = d.resvol;
+    document.getElementById('lbl-res-cement').textContent = d.rescem;
+    document.getElementById('lbl-bags').textContent = d.resbags;
+    document.getElementById('lbl-res-sand').textContent = d.ressand;
+    document.getElementById('lbl-res-gravel').textContent = d.resgrav;
+    document.getElementById('lbl-res-water').textContent = d.reswater;
+
+    // Cost labels
+    document.getElementById('lbl-cost-title').textContent = d.costtitle;
+    document.getElementById('lbl-cost-cement').textContent = d.costcem;
+    document.getElementById('lbl-cost-sand').textContent = d.costsand;
+    document.getElementById('lbl-cost-gravel').textContent = d.costgrav;
+    document.getElementById('lbl-cost-total').textContent = d.costtot;
+
+    document.getElementById('lbl-note').textContent = d.note;
+}
 
 // === BAG SIZE TOGGLE ===
 function setBagSize(size) {
@@ -175,14 +336,12 @@ function calculate() {
 
     const type = document.getElementById('workType').value;
     if (!type) {
-        errorBox.textContent = "❌ Please select a work type first!";
+        errorBox.textContent = langData[currentLang].errsel;
         errorBox.classList.add('show');
         return;
     }
 
     let volume = 0;
-    
-    // Kunin ang values at i-calculate ang Volume
     if (type === 'slab') {
         volume = (parseFloat(document.getElementById('slabL').value)||0) * (parseFloat(document.getElementById('slabW').value)||0) * (parseFloat(document.getElementById('slabT').value)||0) * (parseFloat(document.getElementById('slabN').value)||1);
     } else if (type === 'beam') {
@@ -197,14 +356,13 @@ function calculate() {
         volume = parseFloat(document.getElementById('volOnly').value) || 0;
     }
 
-    // Check kung may valid na sukat
     if (volume <= 0 || isNaN(volume)) {
-        errorBox.textContent = "❌ Please enter valid dimensions (greater than 0)!";
+        errorBox.textContent = langData[currentLang].errdim;
         errorBox.classList.add('show');
         return;
     }
 
-    // Mix ratio at materials
+    // Mix ratio and materials
     const ratioValue = document.getElementById('ratio').value;
     const parts = ratioValue.split(':').map(Number);
     const cementPart = parts[0], sandPart = parts[1], gravelPart = parts[2], totalParts = cementPart + sandPart + gravelPart;
@@ -217,14 +375,14 @@ function calculate() {
     const gravelVolume = volume * (gravelPart / totalParts) * 0.85;
     const waterLiters = cementBags * currentBagSize * 0.5;
 
-    // I-update ang display
+    // Update display values
     document.getElementById('r-vol').textContent = volume.toFixed(3);
     document.getElementById('r-cement').textContent = Math.ceil(cementBags);
     document.getElementById('r-sand').textContent = sandVolume.toFixed(2);
     document.getElementById('r-gravel').textContent = gravelVolume.toFixed(2);
     document.getElementById('r-water').textContent = Math.round(waterLiters);
 
-    // Cost
+    // Costs
     const priceCement = parseFloat(document.getElementById('priceCement').value) || 0;
     const priceSand = parseFloat(document.getElementById('priceSand').value) || 0;
     const priceGravel = parseFloat(document.getElementById('priceGravel').value) || 0;
@@ -238,15 +396,20 @@ function calculate() {
     document.getElementById('cost-gravel').textContent = costGravel.toFixed(2);
     document.getElementById('cost-total').textContent = (costCement + costSand + costGravel).toFixed(2);
 
-    // Ipakita ang result
+    // Show result
     const resultDiv = document.getElementById('result');
     resultDiv.classList.add('show');
     
-    // Auto scroll para makita agad
     setTimeout(() => {
         resultDiv.scrollIntoView({ behavior: 'smooth', block: 'end' });
     }, 100);
 }
+
+// === INITIAL SETUP ===
+window.addEventListener('DOMContentLoaded', () => {
+    setLanguage('en');
+    setBagSize(40);
+});
 </script>
 </body>
 </html>
